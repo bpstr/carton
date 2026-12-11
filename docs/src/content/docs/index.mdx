@@ -4,7 +4,7 @@ description: Set up a working Astro and Medusa store, make it your own, and depl
 template: splash
 hero:
   title: "Build a webshop with Carton."
-  tagline: "An Astro storefront and Medusa backend with working guest checkout. Start with the example shop, then configure it for your products, market, and brand."
+  tagline: "An Astro storefront and Medusa backend with working guest checkout. Preview the demo, then configure the starter for your products, market, and brand."
   image:
     file: ../../assets/cartons.webp
     alt: Open corrugated box and kraft packaging sheets in a sunlit studio
@@ -13,13 +13,15 @@ hero:
       link: /quick-start/
       icon: right-arrow
       variant: primary
-    - text: Open the example shop
-      link: https://store.carton.build
-      icon: external
+    - text: Preview the demo
+      link: /#demo-storefront-preview
+      icon: right-arrow
       variant: minimal
 ---
 
+import { Image } from "astro:assets";
 import { CardGrid, LinkCard } from "@astrojs/starlight/components";
+import demoScreenshot from "../../assets/demo-storefront.png";
 
 <CardGrid>
   <LinkCard title="Run it locally" description="Seed the example catalogue, sign into Medusa Admin, and place a test order." href="/quick-start/" />
@@ -27,3 +29,19 @@ import { CardGrid, LinkCard } from "@astrojs/starlight/components";
   <LinkCard title="Deploy the apps" description="Connect Render, Supabase, and Netlify. Follow the free demo or production setup." href="/deployment/" />
   <LinkCard title="Design the shopping journey" description="Plan the layout and behavior of catalogue, product, cart, checkout, and confirmation pages." href="/storefront-and-checkout/" />
 </CardGrid>
+
+## Demo storefront preview
+
+The Carton homepage with the seeded Medusa catalogue. Follow the [quick start](/quick-start/) to try the cart and guest checkout locally.
+
+<Image
+  src={demoScreenshot}
+  alt="Carton storefront with a kraft packaging hero, three demo products with euro prices, and a footer with delivery, returns, and legal links"
+  format="webp"
+  widths={[480, 768, 1024, 1440]}
+  sizes="(max-width: 760px) calc(100vw - 2rem), (max-width: 1200px) calc(100vw - 4rem), 1120px"
+  loading="lazy"
+  decoding="async"
+/>
+
+<a href={demoScreenshot.src}>View the full-size screenshot</a>

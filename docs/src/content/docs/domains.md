@@ -3,7 +3,7 @@ title: Custom domains and HTTPS
 description: Point a documentation domain to GitHub Pages and a storefront subdomain to Netlify.
 ---
 
-The Carton project uses `carton.build` for the public guide and `store.carton.build` for the example storefront. An actual webshop can keep the storefront on its apex domain and the Medusa backend on its provider hostname or an `api` subdomain.
+The Carton guide is at `carton.build`. The [demo screenshot](/#demo-storefront-preview) previews the shop planned for `store.carton.build`. An actual webshop can keep the storefront on its apex domain and the Medusa backend on its provider hostname or an `api` subdomain.
 
 ## Documentation on GitHub Pages
 

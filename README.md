@@ -2,7 +2,7 @@
 
 Carton is a starter for an Astro storefront, a Medusa backend and Admin, and a PostgreSQL catalog. The demo sells kraft mailers, shipping boxes and corrugated pads. It ships with guest checkout, flat-rate home delivery, cash on delivery and bank transfer.
 
-[Read the guide](https://carton.build) · [Open the example shop](https://store.carton.build)
+[Read the guide](https://carton.build) · [Preview the demo storefront](https://carton.build/#demo-storefront-preview)
 
 ## Run the demo
 

@@ -32,7 +32,7 @@ export default defineConfig({
         },
         { label: "Deploy", items: ["deploy-demo", "deployment", "domains"] },
         { label: "Operate", items: ["operations", "go-live", "troubleshooting"] },
-        { label: "Example storefront", link: "https://store.carton.build", attrs: { rel: "external" } },
+        { label: "Demo storefront preview", link: "/#demo-storefront-preview" },
       ],
     }),
   ],
