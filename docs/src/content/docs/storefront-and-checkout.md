@@ -1,7 +1,16 @@
 ---
 title: Storefront and checkout
-description: Rebrand the Astro storefront and understand customer checkout and manual payment behavior.
+description: Rebrand the Astro storefront and use the research-backed design guides to plan the shopping journey.
 ---
+
+## Design the shopping journey
+
+Start with the shopper’s next decision on each page. The guides below give a suggested reading order, point to the matching Carton components, and include checks to run after customizing them.
+
+- [Navigation, home, and catalogue](/navigation-and-catalogue/) covers shopping paths, searches and product cards, and help pages.
+- [Product page and buying controls](/product-page/) covers images, options, stock, price, and delivery information.
+- [Cart, checkout, and confirmation](/cart-and-order-flow/) covers the cart summary, guest checkout, order review, and recovery.
+- [Storefront component standards](/component-standards/) covers controls, feedback, accessible layouts, performance, and findability.
 
 ## Change the storefront
 

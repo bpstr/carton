@@ -19,7 +19,17 @@ export default defineConfig({
       ],
       sidebar: [
         { label: "Start here", items: ["quick-start", "architecture"] },
-        { label: "Configure a shop", items: ["configure-a-store", "catalog-and-delivery", "storefront-and-checkout"] },
+        { label: "Configure a shop", items: ["configure-a-store", "catalog-and-delivery"] },
+        {
+          label: "Storefront design",
+          items: [
+            "storefront-and-checkout",
+            "navigation-and-catalogue",
+            "product-page",
+            "cart-and-order-flow",
+            "component-standards",
+          ],
+        },
         { label: "Deploy", items: ["deploy-demo", "deployment", "domains"] },
         { label: "Operate", items: ["operations", "go-live", "troubleshooting"] },
         { label: "Example storefront", link: "https://store.carton.build", attrs: { rel: "external" } },

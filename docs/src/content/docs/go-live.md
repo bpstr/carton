@@ -7,7 +7,7 @@ description: Verify the merchant setup, terms, payment handling, and storefront 
 
 - Verify the legal business name, registered address, tax identity, support email, and delivery markets.
 - Confirm product descriptions, image usage, real stock counts, gross or net price display, and taxes for representative destinations.
-- Test accessibility on a keyboard and mobile device. Check product choice, cart editing, and error recovery in checkout.
+- Check product choice, cart editing, and checkout error recovery by keyboard and on mobile. Use the [component checks](/component-standards/#responsive-and-keyboard-checks) and [order-flow scenarios](/cart-and-order-flow/#confirmation-and-post-order-information) on a disposable shop.
 
 ## Terms and customer information
 

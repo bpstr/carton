@@ -19,6 +19,10 @@ The example seed supplies three products with two sizes each, a warehouse, and t
 
 Test each supported country with a real-format sample address and a stock-bearing variant. If the storefront lists stock but checkout offers no shipping, check the zone’s country, the item’s profile, and the location’s channel assignment together.
 
+## Present the catalogue
+
+Use the [catalogue layout guide](/navigation-and-catalogue/#product-cards) to choose which details belong on cards. The [product page guide](/product-page/) covers how buyers compare options, price, stock and delivery before adding an item.
+
 ## Price and tax review
 
 The demo uses EUR and one illustrative tax rate with tax-inclusive product pricing. Configure the registration, tax rules, price preferences, and shipping taxes for your own business. Review prices on the product page and the full checkout total using representative addresses before launch. [Medusa tax-inclusive pricing](https://docs.medusajs.com/resources/commerce-modules/pricing/tax-inclusive-pricing)

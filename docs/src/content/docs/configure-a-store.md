@@ -5,7 +5,7 @@ description: Turn the Carton starter into your own webshop and give your coding 
 
 Copy this prompt into your coding agent after cloning Carton. Supply merchant account details and secrets through the appropriate local or provider environment settings.
 
-> Turn Carton into a webshop for [brand and business]. Use [language, market and currency], [catalogue source and photography], [stock location and shipping countries], [delivery rates and timing], and [enabled offline payments]. Start with the repository’s Astro and Medusa skills. Update the brand, catalogue, tax and regional settings, merchant identity and policies. Configure the Render, Supabase and Netlify examples for [environment and domains]. Keep demo data out of the live shop. Verify product → cart → address → home delivery → payment → order for each enabled payment option and show how the merchant records payment and fulfils the order. Call out any merchant decisions or launch checks still open.
+> Turn Carton into a webshop for [brand and business]. Use [language, market and currency], [catalogue source and photography], [stock location and shipping countries], [delivery rates and timing], and [enabled offline payments]. Start with the repository’s Astro and Medusa skills. Update the brand, catalogue, tax and regional settings, merchant identity and policies. Configure the Render, Supabase and Netlify examples for [environment and domains]. Use the storefront design guides to review page hierarchy, component behavior, and mobile layouts. Keep demo data out of the live shop. Verify product → cart → address → home delivery → payment → order for each enabled payment option and show how the merchant records payment and fulfils the order. Call out any merchant decisions or launch checks still open.
 
 ## Change the template
 
@@ -18,4 +18,4 @@ Copy this prompt into your coding agent after cloning Carton. Supply merchant ac
 
 ## Before accepting live orders
 
-Work through the [go-live checklist](/go-live/) with the merchant before turning on live checkout.
+Use the [storefront design guides](/storefront-and-checkout/) to review the customer journey. Work through the [go-live checklist](/go-live/) with the merchant before turning on live checkout.
