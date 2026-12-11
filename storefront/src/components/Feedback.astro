@@ -1,0 +1,5 @@
+---
+import { messages } from "../lib/feedback";
+const error = Astro.url.searchParams.get("error");
+---
+{error && Object.hasOwn(messages, error) && <p class="feedback" role="alert">{messages[error]}</p>}

@@ -1,0 +1,23 @@
+---
+import type { Product } from "../lib/medusa";
+import { imageUrl, money } from "../lib/format";
+import Icon from "./Icon.astro";
+interface Props { product: Product }
+const { product } = Astro.props;
+const price = product.variants
+  .flatMap(({ calculated_price }) => calculated_price ? [calculated_price] : [])
+  .sort((a, b) => a.calculated_amount - b.calculated_amount)[0];
+const label = product.metadata?.carton_label;
+const thumbnail = imageUrl(product.thumbnail);
+---
+<a class="product-card" href={`/products/${encodeURIComponent(product.handle)}`}>
+  <div class="product-image">
+    {thumbnail ? <img src={thumbnail} alt="" width="800" height="800" loading="lazy" decoding="async" /> : <Icon name="box" size={48} />}
+  </div>
+  <div class="product-card-info">
+    {typeof label === "string" && <span class="product-category">{label}</span>}
+    <h3>{product.title}</h3>
+    <span class="product-price">{price ? `From ${money(price.calculated_amount, price.currency_code)}` : "Price unavailable"}</span>
+    <span class="card-arrow"><Icon name="arrow" size={21} /></span>
+  </div>
+</a>

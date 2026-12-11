@@ -1,0 +1,96 @@
+name: Validate starter
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  commerce:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_DB: carton
+          POSTGRES_USER: carton
+          POSTGRES_PASSWORD: carton
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U carton -d carton"
+          --health-interval 5s
+          --health-timeout 4s
+          --health-retries 12
+      redis:
+        image: redis:7.4-alpine
+        ports: ["6379:6379"]
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 4s
+          --health-retries 12
+
+    env:
+      DATABASE_URL: postgresql://carton:carton@127.0.0.1:5432/carton
+      REDIS_URL: redis://127.0.0.1:6379
+      MEDUSA_URL: http://127.0.0.1:9000
+      SEED_STOREFRONT_URL: http://127.0.0.1:4321
+      STORE_CORS: http://127.0.0.1:4321
+      STORE_MODE: demo
+      ASTRO_TELEMETRY_DISABLED: "1"
+      MEDUSA_DISABLE_TELEMETRY: "1"
+      CARTON_TEST_URL: http://127.0.0.1:4321
+      CARTON_TEST_MEDUSA_URL: http://127.0.0.1:9000
+      CARTON_TEST_ADMIN_PASSWORD: carton-disposable-ci-fixture
+
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: |
+            backend/package-lock.json
+            storefront/package-lock.json
+      - name: Install and build Medusa
+        working-directory: backend
+        run: |
+          npm ci
+          npm exec -- tsc --noEmit
+          npm run build
+          npm run db:migrate
+          npm run seed
+          npm run seed
+          npm exec -- medusa user -e admin@carton.example -p "$CARTON_TEST_ADMIN_PASSWORD"
+          npm run --silent store:key | sed -n -e '/^MEDUSA_PUBLISHABLE_KEY=pk_/p' >> "$GITHUB_ENV"
+      - name: Install and build Astro
+        working-directory: storefront
+        run: |
+          npm ci
+          npm run check
+          npm run build
+          npx playwright install --with-deps chromium
+      - name: Exercise guest checkout
+        run: |
+          NODE_ENV=production PORT=9000 npm --prefix backend run start:production > /tmp/medusa.log 2>&1 &
+          HOST=127.0.0.1 PORT=4321 npm --prefix storefront start > /tmp/astro.log 2>&1 &
+          for url in http://127.0.0.1:9000/health http://127.0.0.1:4321; do
+            curl --fail --silent --retry 30 --retry-connrefused --retry-delay 2 --output /dev/null "$url"
+          done
+          npm --prefix storefront run test:e2e
+      - name: Build Netlify deployment
+        working-directory: storefront
+        run: DEPLOY_TARGET=netlify npm run build
+      - name: Upload diagnostics on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: checkout-diagnostics
+          path: |
+            /tmp/astro.log
+            /tmp/medusa.log
+            storefront/test-results/

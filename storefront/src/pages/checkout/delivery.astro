@@ -1,0 +1,55 @@
+---
+import Base from "../../layouts/Base.astro";
+import CheckoutSteps from "../../components/CheckoutSteps.astro";
+import CheckoutSummary from "../../components/CheckoutSummary.astro";
+import Feedback from "../../components/Feedback.astro";
+import Icon from "../../components/Icon.astro";
+import { getCart, getShippingOptions } from "../../lib/medusa";
+import { cartCookie } from "../../lib/session";
+import { checkoutReady } from "../../lib/config";
+import { money } from "../../lib/format";
+import { store } from "../../store.config";
+
+if (!checkoutReady) return Astro.redirect("/cart?error=closed");
+const result = await getCart(Astro.cookies.get(cartCookie)?.value).then(
+  (cart) => ({ cart }),
+  () => null,
+);
+const cart = result?.cart;
+if (result && !cart?.items.length) return Astro.redirect("/cart");
+if (cart?.completed_at) return Astro.redirect("/checkout/confirmation");
+if (cart && (!cart.email || !cart.shipping_address?.country_code)) return Astro.redirect("/checkout");
+const options = cart ? await getShippingOptions(cart.id).catch(() => null) : null;
+if (!options) Astro.response.status = 503;
+const flatOptions = options?.filter((option) => typeof option.amount === "number") ?? [];
+---
+<Base title="Delivery">
+  <section class="wrap page checkout">
+    <CheckoutSteps step={1} />
+    <h1>Delivery</h1>
+    <Feedback />
+    {cart && options ? (
+      <div class="columns">
+        <div>
+          <p class="address-line">{cart.shipping_address?.address_1}, {cart.shipping_address?.postal_code} {cart.shipping_address?.city} · <a class="text-link" href="/checkout">Edit address</a></p>
+          {flatOptions.length ? (
+            <form class="form checkout-form" method="post" action="/actions/delivery">
+              <fieldset>
+                <legend>Choose a delivery option</legend>
+                {flatOptions.map((option, index) => (
+                  <label class="choice">
+                    <input type="radio" name="option_id" value={option.id} checked={cart.shipping_methods.length ? cart.shipping_methods.some((method) => method.shipping_option_id === option.id) : index === 0} required />
+                    <span><b>{option.name}</b><small>Estimated delivery in {store.shippingWindow}</small></span>
+                    <strong>{money(option.amount!, cart.currency_code)}</strong>
+                  </label>
+                ))}
+              </fieldset>
+              <button class="button" type="submit">Continue to payment <Icon name="arrow" size={20} /></button>
+            </form>
+          ) : <p class="feedback">No delivery options are available for this address. <a class="text-link" href="/checkout">Edit address</a></p>}
+        </div>
+        <CheckoutSummary cart={cart} />
+      </div>
+    ) : <p class="feedback">Delivery options are temporarily unavailable. Please try again.</p>}
+  </section>
+</Base>

@@ -1,0 +1,37 @@
+{
+  "name": "carton-backend",
+  "version": "1.0.0",
+  "private": true,
+  "engines": {
+    "node": ">=24.19.0 <25"
+  },
+  "scripts": {
+    "dev": "medusa develop",
+    "build": "medusa build",
+    "start": "medusa start",
+    "start:production": "cd .medusa/server && npm start",
+    "db:migrate": "medusa db:migrate",
+    "seed": "medusa exec ./src/scripts/seed.ts",
+    "store:key": "medusa exec ./src/scripts/store-key.ts"
+  },
+  "dependencies": {
+    "@medusajs/admin-sdk": "2.23.2",
+    "@medusajs/caching-redis": "2.23.2",
+    "@medusajs/cli": "2.23.2",
+    "@medusajs/event-bus-redis": "2.23.2",
+    "@medusajs/file-s3": "2.23.2",
+    "@medusajs/framework": "2.23.2",
+    "@medusajs/locking-redis": "2.23.2",
+    "@medusajs/medusa": "2.23.2",
+    "@medusajs/workflow-engine-redis": "2.23.2",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "ts-node": "^10.9.2",
+    "typescript": "5.9.3"
+  }
+}

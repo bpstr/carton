@@ -1,0 +1,58 @@
+---
+import Base from "../../layouts/Base.astro";
+import Feedback from "../../components/Feedback.astro";
+import Icon from "../../components/Icon.astro";
+import { getProducts, getRegion, sellable, type Product } from "../../lib/medusa";
+import { imageUrl, money } from "../../lib/format";
+
+let product: Product | undefined;
+try {
+  const { products } = await getProducts(await getRegion(), { handle: Astro.params.handle ?? "", limit: "1" });
+  product = products[0];
+  if (!product) Astro.response.status = 404;
+} catch {
+  Astro.response.status = 503;
+}
+const image = imageUrl(product?.thumbnail);
+const label = product?.metadata?.carton_label;
+const variants = product?.variants.filter(sellable) ?? [];
+---
+<Base title={product?.title ?? "Product unavailable"} description={product?.subtitle ?? undefined}>
+  <section class="wrap page">
+    <a class="breadcrumb" href="/products">← All packaging</a>
+    {product ? (
+      <div class="product-detail">
+        <div class="product-image detail-image">
+          {image ? <img src={image} alt={product.title} width="800" height="800" fetchpriority="high" /> : <Icon name="box" size={70} />}
+        </div>
+        <div class="detail-copy">
+          {typeof label === "string" && <p class="eyebrow"><span></span> {label}</p>}
+          <h1>{product.title}</h1>
+          {product.description && <p class="product-description">{product.description}</p>}
+          <Feedback />
+          {variants.length ? (
+            <form class="form product-form" method="post" action="/actions/add">
+              <input type="hidden" name="handle" value={product.handle} />
+              <label>Option
+                <select name="variant_id" required>
+                  {variants.map((variant) => {
+                    const price = variant.calculated_price!;
+                    return <option value={variant.id}>{variant.title} · {money(price.calculated_amount, price.currency_code)}</option>;
+                  })}
+                </select>
+              </label>
+              <label class="quantity">Quantity <input type="number" name="quantity" value="1" min="1" max="200" required /></label>
+              <button class="button" type="submit">Add to cart <Icon name="cart" size={20} /></button>
+            </form>
+          ) : <p class="feedback">This product is currently unavailable.</p>}
+          <p class="fineprint">Delivery and any applicable tax are shown at checkout. <a href="/delivery" class="text-link">Delivery &amp; payment</a></p>
+        </div>
+      </div>
+    ) : (
+      <div class="blank-state">
+        <h1>{Astro.response.status === 404 ? "Product not found" : "Product temporarily unavailable"}</h1>
+        <a class="button" href="/products">Browse packaging</a>
+      </div>
+    )}
+  </section>
+</Base>

@@ -1,0 +1,67 @@
+---
+import Base from "../layouts/Base.astro";
+import Feedback from "../components/Feedback.astro";
+import Icon from "../components/Icon.astro";
+import Totals from "../components/Totals.astro";
+import { getCart } from "../lib/medusa";
+import { cartCookie } from "../lib/session";
+import { imageUrl, money } from "../lib/format";
+import { checkoutReady } from "../lib/config";
+
+const result = await getCart(Astro.cookies.get(cartCookie)?.value).then(
+  (cart) => ({ cart, offline: false }),
+  () => ({ cart: null, offline: true }),
+);
+const { cart, offline } = result;
+if (cart?.completed_at) return Astro.redirect("/checkout/confirmation");
+if (offline) Astro.response.status = 503;
+---
+<Base title="Your cart">
+  <section class="wrap page">
+    <a class="breadcrumb" href="/products">← Continue shopping</a>
+    <h1>Your cart</h1>
+    <Feedback />
+    {offline ? (
+      <p class="feedback" role="status">Your cart is temporarily unavailable. Please try again.</p>
+    ) : !cart?.items.length ? (
+      <div class="empty-cart"><Icon name="cart" size={40} /><p>Your cart is empty.</p><a class="button" href="/products">Shop packaging</a></div>
+    ) : (
+      <div class="columns">
+        <ul class="cart-items">
+          {cart.items.map((item) => {
+            const thumbnail = imageUrl(item.thumbnail);
+            return (
+              <li class="cart-item">
+                <a class="cart-image" href={`/products/${encodeURIComponent(item.product_handle)}`} tabindex="-1" aria-hidden="true">
+                  {thumbnail ? <img src={thumbnail} alt="" width="90" height="90" /> : <Icon name="box" size={30} />}
+                </a>
+                <div class="cart-item-copy">
+                  <a class="cart-title" href={`/products/${encodeURIComponent(item.product_handle)}`}>{item.product_title}</a>
+                  <span>{item.variant_title}</span>
+                  <div class="cart-controls">
+                    <form method="post" action="/actions/update">
+                      <input type="hidden" name="item_id" value={item.id} />
+                      <label class="sr-only" for={`qty-${item.id}`}>Quantity for {item.product_title}, {item.variant_title}</label>
+                      <input id={`qty-${item.id}`} type="number" name="quantity" value={item.quantity} min="1" max="200" required />
+                      <button class="plain-button" type="submit">Update</button>
+                    </form>
+                    <form method="post" action="/actions/remove">
+                      <input type="hidden" name="item_id" value={item.id} />
+                      <button class="plain-button" type="submit" aria-label={`Remove ${item.product_title}, ${item.variant_title}`}>Remove</button>
+                    </form>
+                  </div>
+                </div>
+                <strong class="item-total">{money(item.total, cart.currency_code)}</strong>
+              </li>
+            );
+          })}
+        </ul>
+        <aside class="summary" aria-label="Cart summary">
+          <h2>Cart summary</h2>
+          <Totals cart={cart} />
+          {checkoutReady ? <a class="button wide" href="/checkout">Proceed to checkout <Icon name="arrow" size={20} /></a> : <p class="feedback">Checkout is being configured.</p>}
+        </aside>
+      </div>
+    )}
+  </section>
+</Base>

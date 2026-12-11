@@ -1,0 +1,56 @@
+---
+import Base from "../../layouts/Base.astro";
+import CheckoutSteps from "../../components/CheckoutSteps.astro";
+import CheckoutSummary from "../../components/CheckoutSummary.astro";
+import Feedback from "../../components/Feedback.astro";
+import Icon from "../../components/Icon.astro";
+import { getCart } from "../../lib/medusa";
+import { cartCookie } from "../../lib/session";
+import { checkoutReady, paymentLabels } from "../../lib/config";
+import { store } from "../../store.config";
+
+if (!checkoutReady) return Astro.redirect("/cart?error=closed");
+const result = await getCart(Astro.cookies.get(cartCookie)?.value).then(
+  (cart) => ({ cart }),
+  () => null,
+);
+const cart = result?.cart;
+if (result && !cart?.items.length) return Astro.redirect("/cart");
+if (cart && (!cart.email || !cart.shipping_address?.country_code)) return Astro.redirect("/checkout");
+if (cart && !cart.shipping_methods.length) return Astro.redirect("/checkout/delivery");
+if (!result) Astro.response.status = 503;
+---
+<Base title="Review and payment">
+  <section class="wrap page checkout">
+    <CheckoutSteps step={2} />
+    <h1>Review and payment</h1>
+    <Feedback />
+    {cart ? (
+      <div class="columns">
+        <form class="form checkout-form" method="post" action="/actions/order">
+          <input type="hidden" name="quoted_total" value={cart.total} />
+          <div class="review-address">
+            <p><strong>Deliver to</strong> <a class="text-link" href="/checkout">Edit</a></p>
+            <p>{cart.shipping_address?.first_name} {cart.shipping_address?.last_name}<br />{cart.shipping_address?.address_1}{cart.shipping_address?.address_2 && `, ${cart.shipping_address.address_2}`}<br />{cart.shipping_address?.postal_code} {cart.shipping_address?.city}, {cart.shipping_address?.country_code.toUpperCase()}</p>
+            <p>{cart.email}</p>
+            <p>{cart.shipping_methods.map(({ name }) => name).join(", ")} · <a class="text-link" href="/checkout/delivery">Change delivery</a></p>
+          </div>
+          <fieldset>
+            <legend>Payment method</legend>
+            <label class="choice">
+              <input type="radio" name="payment_method" value="cod" required />
+              <span><b>{paymentLabels.cod}</b><small>Pay in cash when your parcel arrives.</small></span>
+            </label>
+            <label class="choice">
+              <input type="radio" name="payment_method" value="bank_transfer" required />
+              <span><b>{paymentLabels.bank_transfer}</b><small>See transfer instructions when the order is placed.</small></span>
+            </label>
+          </fieldset>
+          <label class="check"><input type="checkbox" name="terms" required /><span>I accept the <a class="text-link" href="/terms">terms of sale</a> and have read the <a class="text-link" href="/returns">returns and withdrawal policy</a>.</span></label>
+          <button class="button" type="submit">{cart.completed_at ? "Recover order confirmation" : store.checkoutButton} <Icon name="arrow" size={20} /></button>
+        </form>
+        <CheckoutSummary cart={cart} />
+      </div>
+    ) : <p class="feedback">Payment options are temporarily unavailable. Please try again.</p>}
+  </section>
+</Base>

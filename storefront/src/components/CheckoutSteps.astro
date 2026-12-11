@@ -1,0 +1,18 @@
+---
+interface Props { step: number }
+const { step } = Astro.props;
+const steps = [
+  ["Details", "/checkout"],
+  ["Delivery", "/checkout/delivery"],
+  ["Payment", "/checkout/review"],
+];
+---
+<nav aria-label="Checkout progress">
+  <ol class="checkout-steps">
+    {steps.map(([label, href], index) => (
+      <li aria-current={index === step ? "step" : undefined}>
+        {index < step ? <a href={href}>{label}</a> : <span>{label}</span>}
+      </li>
+    ))}
+  </ol>
+</nav>

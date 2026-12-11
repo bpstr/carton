@@ -1,0 +1,52 @@
+---
+import Base from "../../layouts/Base.astro";
+import ProductCard from "../../components/ProductCard.astro";
+import { getProducts, getRegion, type Product } from "../../lib/medusa";
+import Feedback from "../../components/Feedback.astro";
+
+const size = 12;
+const term = (Astro.url.searchParams.get("q") ?? "").trim().slice(0, 100);
+const requested = Number(Astro.url.searchParams.get("page") ?? 1);
+const page = Number.isSafeInteger(requested) && requested > 0 && requested <= 1000 ? requested : 1;
+let products: Product[] = [];
+let count = 0;
+let offline = false;
+try {
+  ({ products, count } = await getProducts(await getRegion(), {
+    offset: String((page - 1) * size),
+    ...(term && { q: term }),
+  }));
+} catch {
+  offline = true;
+  Astro.response.status = 503;
+}
+const pageLink = (n: number) => `/products?${new URLSearchParams({ ...(term && { q: term }), page: String(n) })}`;
+---
+<Base title="Shop packaging">
+  <section class="wrap page">
+    <div class="section-heading">
+      <div>
+        <p class="eyebrow"><span></span> Shop</p>
+        <h1>Packaging essentials</h1>
+        <p>Kraft mailers, shipping boxes and corrugated pads.</p>
+      </div>
+      <form class="search" action="/products" role="search">
+        <label for="q">Search packaging</label>
+        <div><input id="q" name="q" type="search" value={term} maxlength="100" /><button class="button" type="submit">Search</button></div>
+      </form>
+    </div>
+    <Feedback />
+    {offline ? <p class="feedback">The catalogue is temporarily unavailable. Please try again.</p> : (
+      products.length ? (
+        <div class="product-grid">{products.map((product) => <ProductCard product={product} />)}</div>
+      ) : <p>{term ? `No products found for “${term}”.` : "There are no products on this page."} <a class="text-link" href="/products">View all products</a></p>
+    )}
+    {!offline && (page > 1 || count > page * size) && (
+      <nav class="pagination" aria-label="Product pages">
+        {page > 1 && <a class="text-link" href={pageLink(page - 1)}>Previous</a>}
+        <span>Page {page}</span>
+        {count > page * size && <a class="text-link" href={pageLink(page + 1)}>Next</a>}
+      </nav>
+    )}
+  </section>
+</Base>

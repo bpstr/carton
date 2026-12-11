@@ -1,0 +1,7 @@
+[mcp_servers.astro-docs]
+url = "https://mcp.docs.astro.build/mcp"
+
+# Enable with `codex mcp login medusa-docs` if you want Medusa's OAuth-based docs retrieval.
+[mcp_servers.medusa-docs]
+url = "https://docs.medusajs.com/mcp"
+enabled = false

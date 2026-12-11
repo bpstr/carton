@@ -1,0 +1,87 @@
+---
+import "@fontsource/dm-sans/400.css";
+import "@fontsource/dm-sans/500.css";
+import "@fontsource/dm-sans/600.css";
+import "@fontsource/dm-sans/700.css";
+import "@fontsource-variable/fraunces";
+import "../styles/site.css";
+import Icon from "../components/Icon.astro";
+import { demoMode } from "../lib/config";
+import { store } from "../store.config";
+
+interface Props { title?: string; description?: string }
+const {
+  title,
+  description = "Kraft mailers, shipping boxes and corrugated packaging for shops and studios.",
+} = Astro.props;
+const route = Astro.url.pathname;
+const active = (href: string) => route === href || (href !== "/" && route.startsWith(`${href}/`));
+---
+<!doctype html>
+<html lang={store.language}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    {demoMode && <meta name="robots" content="noindex" />}
+    <meta name="theme-color" content="#f7f3e9" />
+    <title>{title ? `${title} | ${store.name}` : `${store.name} — Packaging for everyday shipping`}</title>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <div class="announcement">
+      <div class="wrap top-line">
+        <span><Icon name="truck" size={16} /> Standard home delivery</span>
+        <a href="/delivery">Delivery &amp; payment <Icon name="arrow-up" size={13} /></a>
+      </div>
+    </div>
+    <header class="site-header">
+      <div class="wrap navigation">
+        <a class="wordmark" href="/" aria-label={`${store.name} home`}><span><Icon name="box" size={22} /></span>{store.name.toLowerCase()}<b>.</b></a>
+        <nav class="primary" aria-label="Main navigation">
+          <a href="/products" aria-current={active("/products") ? "page" : undefined}>Shop</a>
+          <a href="/about" aria-current={active("/about") ? "page" : undefined}>About</a>
+          <a href="/delivery" aria-current={active("/delivery") ? "page" : undefined}>Delivery</a>
+        </nav>
+        <a class="basket-link" href="/cart" aria-current={active("/cart") ? "page" : undefined}><Icon name="cart" size={22} /><span>Cart</span></a>
+      </div>
+    </header>
+    <main id="main">
+      <slot />
+    </main>
+    <footer class="site-footer">
+      <div class="wrap">
+        <div class="footer-grid">
+          <div class="footer-brand">
+            <a class="wordmark" href="/" aria-label={`${store.name} home`}><span><Icon name="box" size={22} /></span>{store.name.toLowerCase()}<b>.</b></a>
+            <p>Kraft packaging for shops, studios and everyday shipping.</p>
+          </div>
+          <nav aria-label="Shop information">
+            <h2>Shop</h2>
+            <a href="/products">All packaging</a>
+            <a href="/about">About {store.name}</a>
+            <a href="/contact">Contact</a>
+          </nav>
+          <nav aria-label="Order help">
+            <h2>Order help</h2>
+            <a href="/delivery">Delivery &amp; payment</a>
+            <a href="/returns">Returns &amp; withdrawal</a>
+            <a href="/faq">Frequently asked questions</a>
+          </nav>
+          <nav aria-label="Legal">
+            <h2>Legal</h2>
+            <a href="/terms">Terms of sale</a>
+            <a href="/privacy">Privacy</a>
+            <a href="/cookies">Cookies</a>
+            <a href="/legal-notice">Legal notice</a>
+            <a href="/accessibility">Accessibility</a>
+          </nav>
+        </div>
+        <div class="footer-bottom">
+          <span>© {new Date().getFullYear()} {store.name}</span>
+          {demoMode && <span>Demonstration shop</span>}
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

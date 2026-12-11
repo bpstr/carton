@@ -1,0 +1,13 @@
+---
+import type { Cart } from "../lib/medusa";
+import Totals from "./Totals.astro";
+interface Props { cart: Cart }
+const { cart } = Astro.props;
+---
+<aside class="summary" aria-label="Order summary">
+  <h2>Order summary</h2>
+  <ul class="summary-items">
+    {cart.items.map((item) => <li><span>{item.product_title} <small>{item.variant_title}</small></span><span>× {item.quantity}</span></li>)}
+  </ul>
+  <Totals cart={cart} />
+</aside>

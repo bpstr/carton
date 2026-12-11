@@ -1,0 +1,49 @@
+---
+import Base from "../layouts/Base.astro";
+import Icon from "../components/Icon.astro";
+import { demoMode } from "../lib/config";
+import { policies } from "../lib/policies";
+import { store } from "../store.config";
+
+const key = Astro.params.information ?? "";
+const page = Object.hasOwn(policies, key) ? policies[key] : undefined;
+if (!page) Astro.response.status = 404;
+const merchant = store.merchant;
+---
+<Base title={page?.title ?? "Page not found"}>
+  <article class="wrap page reading">
+    <a class="breadcrumb" href="/">← Back to shop</a>
+    {page ? (
+      <>
+        <h1>{page.title}</h1>
+        {page.intro && <p class="reading-intro">{page.intro}</p>}
+        {demoMode && page.legal && <p class="feedback">Sample policy for the demonstration shop.</p>}
+        {key === "legal-notice" && merchant.legalName && (
+          <address>
+            <strong>{merchant.legalName}</strong><br />
+            {merchant.registeredAddress}<br />
+            {merchant.registration && <>{merchant.registration}<br /></>}
+            {merchant.taxId && <>{merchant.taxId}<br /></>}
+            <a class="text-link" href={`mailto:${store.supportEmail}`}>{store.supportEmail}</a>
+          </address>
+        )}
+        {page.sections.map((section) => (
+          <section id={section.id}>
+            <h2>{section.title}</h2>
+            <p>{section.text}</p>
+            {section.href && <a class="text-link" href={section.href}>{section.linkLabel}</a>}
+          </section>
+        ))}
+        {(key === "contact" || key === "returns" || key === "accessibility") &&
+          <a class="button" href={`mailto:${store.supportEmail}`}>Email {store.name} <Icon name="arrow-up" size={17} /></a>}
+        {key === "about" && <a class="button" href="/products">Shop packaging <Icon name="arrow" size={20} /></a>}
+      </>
+    ) : (
+      <>
+        <h1>Page not found</h1>
+        <p>Find kraft boxes and other packaging in the shop.</p>
+        <a class="button" href="/products">Browse packaging <Icon name="arrow" size={20} /></a>
+      </>
+    )}
+  </article>
+</Base>

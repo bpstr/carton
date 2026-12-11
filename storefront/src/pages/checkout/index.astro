@@ -1,0 +1,57 @@
+---
+import Base from "../../layouts/Base.astro";
+import CheckoutSteps from "../../components/CheckoutSteps.astro";
+import CheckoutSummary from "../../components/CheckoutSummary.astro";
+import Feedback from "../../components/Feedback.astro";
+import Icon from "../../components/Icon.astro";
+import { getCart, getRegion } from "../../lib/medusa";
+import { cartCookie } from "../../lib/session";
+import { checkoutReady, demoMode } from "../../lib/config";
+
+if (!checkoutReady) return Astro.redirect("/cart?error=closed");
+const session = Astro.cookies.get(cartCookie)?.value;
+const result = await Promise.all([getCart(session), getRegion()]).catch(() => null);
+if (result && !result[0]?.items.length) return Astro.redirect("/cart");
+if (result?.[0]?.completed_at) return Astro.redirect("/checkout/confirmation");
+if (!result) Astro.response.status = 503;
+const [cart, region] = result ?? [];
+const address = cart?.shipping_address;
+---
+<Base title="Delivery details">
+  <section class="wrap page checkout">
+    <a class="breadcrumb" href="/cart">← Back to cart</a>
+    <CheckoutSteps step={0} />
+    <h1>Delivery details</h1>
+    {demoMode && <p class="fineprint">Demo checkout. Use sample contact and address details.</p>}
+    <Feedback />
+    {cart && region ? (
+      <div class="columns">
+        <form class="form checkout-form" method="post" action="/actions/address">
+          <label>Email <input type="email" name="email" value={cart.email} autocomplete="email" maxlength="254" required /></label>
+          <div class="form-row">
+            <label>First name <input name="first_name" value={address?.first_name} autocomplete="given-name" maxlength="150" required /></label>
+            <label>Last name <input name="last_name" value={address?.last_name} autocomplete="family-name" maxlength="150" required /></label>
+          </div>
+          <label>Street address <input name="address_1" value={address?.address_1} autocomplete="address-line1" maxlength="150" required /></label>
+          <label>Apartment or unit <small>(optional)</small><input name="address_2" value={address?.address_2} autocomplete="address-line2" maxlength="150" /></label>
+          <div class="form-row">
+            <label>Postal code <input name="postal_code" value={address?.postal_code} autocomplete="postal-code" maxlength="32" required /></label>
+            <label>City <input name="city" value={address?.city} autocomplete="address-level2" maxlength="150" required /></label>
+          </div>
+          <div class="form-row">
+            <label>Country
+              <select name="country_code" autocomplete="country" required>
+                {region.countries.map((country) => <option value={country.iso_2} selected={address?.country_code === country.iso_2}>{country.display_name}</option>)}
+              </select>
+            </label>
+            <label>State or province <small>(if applicable)</small><input name="province" value={address?.province} autocomplete="address-level1" maxlength="150" /></label>
+          </div>
+          <label>Phone <small>(optional)</small><input type="tel" name="phone" value={address?.phone} autocomplete="tel" maxlength="40" /></label>
+          <p class="fineprint">We use this address for delivery and billing. <a class="text-link" href="/privacy">Privacy policy</a></p>
+          <button class="button" type="submit">Continue to delivery <Icon name="arrow" size={20} /></button>
+        </form>
+        <CheckoutSummary cart={cart} />
+      </div>
+    ) : <p class="feedback">Checkout is temporarily unavailable. Please try again.</p>}
+  </section>
+</Base>
