@@ -1,4 +1,7 @@
-# Order operations and verification
+---
+title: Order operations and verification
+description: Reconcile offline payments, fulfil orders, and verify changes.
+---
 
 ## Manual payments and fulfillment
 

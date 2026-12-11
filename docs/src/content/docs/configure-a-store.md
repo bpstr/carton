@@ -1,4 +1,7 @@
-# Configure a store
+---
+title: Configure a store
+description: Turn the Carton starter into your own webshop and give your coding agent a clear setup brief.
+---
 
 Copy this prompt into your coding agent after cloning Carton. Supply merchant account details and secrets through the appropriate local or provider environment settings.
 
@@ -15,7 +18,4 @@ Copy this prompt into your coding agent after cloning Carton. Supply merchant ac
 
 ## Before accepting live orders
 
-- Confirm seller identity and contact, displayed taxes and shipping, legal language and order-button wording for the actual market. Check the real shipping quote, available products, inventory and the full checkout total. The demo uses a single illustrative tax rate and tax-inclusive product pricing. Review the current Medusa tax and pricing settings in Admin. [Medusa tax-inclusive pricing](https://docs.medusajs.com/resources/commerce-modules/pricing/tax-inclusive-pricing)
-- Replace the sample terms, privacy, cookie, withdrawal, seller and accessibility policies with the merchant’s final information. Cover applicable processor, retention, rights and delivery disclosures. Review whether the merchant needs an online withdrawal function, durable order terms, additional registrations or other market-specific measures. [EU distance selling requirements](https://europa.eu/youreurope/business/selling-in-eu/selling-goods-services/ecommerce-distance-selling/) · [German checkout requirements](https://www.gesetze-im-internet.de/bgb/__312j.html) · [EU withdrawal function](https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A32023L2673)
-- Verify transactional mail, including buyer contact details, items, total and any required durable contract information. Confirm real bank details with the merchant independently. Check that the fulfillment partner can collect COD and that staff can reconcile incoming bank transfers.
-- Set `legalReviewed: true`, `STORE_MODE=live` and a long random `STOREFRONT_SESSION_SECRET` after completing the merchant review. Live checkout requires the reviewed flag, merchant name and address, support email, Medusa key and bank details. Keep staging on a separate Medusa instance and database.
+Work through the [go-live checklist](/go-live/) with the merchant before turning on live checkout.

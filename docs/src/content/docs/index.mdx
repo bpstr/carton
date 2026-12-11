@@ -1,0 +1,29 @@
+---
+title: "Build a webshop with Carton"
+description: Set up a working Astro and Medusa store, make it your own, and deploy it.
+template: splash
+hero:
+  title: "Build a webshop with Carton."
+  tagline: "An Astro storefront and Medusa backend with working guest checkout. Start with the example shop, then configure it for your products, market, and brand."
+  image:
+    file: ../../assets/cartons.webp
+    alt: Open corrugated box and kraft packaging sheets in a sunlit studio
+  actions:
+    - text: Run the starter
+      link: /quick-start/
+      icon: right-arrow
+      variant: primary
+    - text: Open the example shop
+      link: https://store.carton.build
+      icon: external
+      variant: minimal
+---
+
+import { CardGrid, LinkCard } from "@astrojs/starlight/components";
+
+<CardGrid>
+  <LinkCard title="Run it locally" description="Seed the example catalogue, sign into Medusa Admin, and place a test order." href="/quick-start/" />
+  <LinkCard title="Make it yours" description="Set a brand, edit the catalogue, and configure taxes, delivery, and offline payment." href="/configure-a-store/" />
+  <LinkCard title="Deploy the apps" description="Connect Render, Supabase, and Netlify. Follow the free demo or production setup." href="/deployment/" />
+  <LinkCard title="Prepare for live orders" description="Review merchant policies, order messages, payment reconciliation, and fulfilment." href="/go-live/" />
+</CardGrid>
